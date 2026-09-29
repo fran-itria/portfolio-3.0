@@ -1,133 +1,181 @@
 ---
-import "../styles/global.css";
 import { Icon } from "astro-icon/components";
+
+const sections = [
+    { id: "proyectos", label: "Proyectos" },
+    { id: "habilidades", label: "Habilidades" },
+    { id: "sobre-mi", label: "Sobre mí" },
+    { id: "trayectoria", label: "Trayectoria" },
+    { id: "contacto", label: "Contacto" },
+];
 ---
 
-<div class="navbar-container">
+<header class="navbar-container">
     <div class="buttons">
-            <Icon name="fa6-solid:moon" size={25} class={"icon-moon"} id={"icon-moon"}/>
-            <Icon name="fa6-solid:sun" size={25} class={"icon-sun"} id={"icon-sun"}/>
-    <button class="language-button" id="language-button">Es</button>
+        <button class="theme-button" id="theme-button" aria-label="Cambiar tema">
+            <Icon name="fa6-solid:moon" size={22} class="icon-moon" />
+            <Icon name="fa6-solid:sun" size={22} class="icon-sun" />
+        </button>
+        <!-- <button class="language-button" id="language-button">Es</button> -->
     </div>
-    <div class="texts" id="texts">
-        <a class="button-section"  href="#about-container">Sobre mi</a>
-        <a class="button-section"  href="#projects-container">Proyectos</a>
-        <a class="button-section" >Habilidades</a>
-        <a class="button-section" >Trayectoria</a>
-        <a class="button-section" >Contacto</a>
-    </div>
-</div>
+    <button class="menu-button" id="menu-button" aria-label="Abrir menú" aria-expanded="false">
+        <Icon name="fa6-solid:bars" size={22} />
+    </button>
+    <nav class="texts" id="texts">
+        {sections.map(section => (
+            <a class="button-section" href={`#${section.id}`} data-section={section.id}>{section.label}</a>
+        ))}
+    </nav>
+</header>
 
 <style>
     .navbar-container {
-        background-color: color-mix(in srgb, var(--border) 60%, transparent);
-        height: 4.5rem;
+        background-color: color-mix(in srgb, var(--background) 70%, transparent);
+        border-bottom: 1px solid var(--line);
+        height: var(--nav-height);
         position: fixed;
         top: 0;
         left: 0;
         right: 0;
-        z-index: 2;
+        z-index: 10;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding-inline: 5rem;
+        padding-inline: var(--page-padding);
         backdrop-filter: blur(12px);
     }
 
-    .buttons{
+    .buttons {
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 1rem;
     }
-    .icon-moon {
-        display: inline;
+
+    .theme-button,
+    .menu-button {
+        border: none;
+        padding: 0.4rem;
+        border-radius: 50%;
         color: var(--primary);
     }
+
+    .theme-button:hover,
+    .menu-button:hover {
+        background-color: color-mix(in srgb, var(--primary) 15%, transparent);
+        color: var(--primary);
+    }
+
     .icon-sun {
         display: none;
-        color: var(--primary);
+    }
+
+    :global([data-theme="dark"]) .icon-sun {
+        display: inline;
+    }
+
+    :global([data-theme="dark"]) .icon-moon {
+        display: none;
     }
 
     .language-button {
         padding-inline: 1rem;
-        padding-block: 0.2rem;
+        padding-block: 0.15rem;
         user-select: none;
     }
 
+    .menu-button {
+        display: none;
+    }
+
     .texts {
-        width: 30%;
-        font-size: 1.2rem;
         display: flex;
-        justify-content: space-between;
+        gap: 0.5rem;
+        font-size: 1.15rem;
         user-select: none;
     }
+
     .texts a {
-        color: var(--primary);
-        font-weight: bold;
+        position: relative;
+        color: var(--text);
         text-decoration: none;
-        user-select: none;
-        padding-inline: 0.5rem;
+        padding: 0.3rem 0.75rem;
+        border-radius: var(--radius-md);
+        transition: color var(--transition-fast), background-color var(--transition-fast);
     }
+
     .texts a:hover {
-       cursor: pointer;
-       background-color: var(--primary);
-       color: var(--border);
-       border-radius: var(--radius-md);
+        color: var(--primary);
+    }
+
+    .texts a.active {
+        background-color: var(--primary);
+        color: var(--surface);
+    }
+
+    @media (max-width: 820px) {
+        .menu-button {
+            display: inline-flex;
+        }
+
+        .texts {
+            display: none;
+            position: absolute;
+            top: var(--nav-height);
+            left: 0;
+            right: 0;
+            flex-direction: column;
+            padding: 1rem var(--page-padding) 1.5rem;
+            background-color: var(--background);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .texts.open {
+            display: flex;
+        }
     }
 </style>
 
 <script>
-    import gsap from "gsap";
-    import {SplitText} from "gsap/SplitText";
-    
-    const language = document.querySelector<HTMLButtonElement>(".language-button")
-    const moon = document.querySelector<HTMLButtonElement>(".icon-moon")
-    const sun = document.querySelector<HTMLButtonElement>(".icon-sun")
-    const texts = document.querySelector<HTMLButtonElement>(".texts")
-    const buttons = document.querySelectorAll<HTMLElement>(".button-section")
+    const root = document.documentElement;
+    const theme = document.querySelector<HTMLButtonElement>("#theme-button");
+    const language = document.querySelector<HTMLButtonElement>("#language-button");
+    const menu = document.querySelector<HTMLButtonElement>("#menu-button");
+    const texts = document.querySelector<HTMLElement>("#texts");
+    const links = document.querySelectorAll<HTMLAnchorElement>(".button-section");
 
-    gsap.registerPlugin(SplitText)
+    theme?.addEventListener("click", () => {
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        localStorage.setItem("theme", next);
+    });
 
-    window.addEventListener("loader-finished", () => {
-        gsap.fromTo(
-            ".navbar-container", 
-            {y: -1000},
-            {y: 0, duration: 1.5}
-        );
-    })
-
-    moon?.addEventListener("click", () => {
-        if(!moon || !sun || !language || !texts) return
-        moon.style.display = "none"
-        sun.style.display = "inline"
-        sun.style.color = "white"
-        language.style = "color: white; border-color: white"
-        texts.style = "color: white"
-        document.documentElement.setAttribute("data-theme", "dark");
-    })
-    sun?.addEventListener("click", () => {
-        if(!moon || !sun || !language || !texts) return
-        moon.style.display = "inline"
-        sun.style.display = "none"
-        language.style = "border-color: var(--primary)"
-        texts.style = "color: var(--primary)"
-        document.documentElement.setAttribute("data-theme", "light");
-    })
     language?.addEventListener("click", () => {
-        language.textContent = language.textContent == "Es" ? "En" : "Es"
-    })
+        language.textContent = language.textContent == "Es" ? "En" : "Es";
+    });
 
-    let active: (HTMLElement | null) = null
-    buttons.forEach(button => {
-        button.addEventListener("click", () => {
-            if(active){
-                (active as HTMLElement).style.background = "";  
-                (active as HTMLElement).style.color = ""
-            }
-            active = button
-            button.style.background = "var(--primary)"   
-            button.style.color = "var(--border)"   
-            button.style.borderRadius = "var(--radius-md)"   
-        })
-    })
+    menu?.addEventListener("click", () => {
+        const open = texts?.classList.toggle("open") ?? false;
+        menu.setAttribute("aria-expanded", String(open));
+    });
+
+    links.forEach(link => link.addEventListener("click", () => {
+        texts?.classList.remove("open");
+        menu?.setAttribute("aria-expanded", "false");
+    }));
+
+    // Resalta en el navbar la seccion que se esta viendo
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            links.forEach(link => link.classList.toggle("active", link.dataset.section === entry.target.id));
+        });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+
+    links.forEach(link => {
+        const section = document.getElementById(link.dataset.section ?? "");
+        if (section) observer.observe(section);
+    });
+    // Al volver al inicio no queda ningun link activo
+    const hero = document.getElementById("inicio");
+    if (hero) observer.observe(hero);
 </script>

@@ -1,0 +1,118 @@
+---
+const items = [
+    {
+        date: "2026",
+        title: "Desarrollo de plataforma de gestión comercial",
+        role: "Desarrollador Full Stack",
+        description: `Desarrollo de una plataforma integral para la gestión de ventas, productos, usuarios,
+            pedidos y stock, incorporando integraciones de pago, logística, notificaciones y un panel
+            administrativo con métricas del negocio.`,
+    },
+    {
+        date: "2026",
+        title: "Sistema de gestión para tienda de tecnología",
+        role: "Desarrollador Full Stack",
+        description: `Desarrollo de un sistema para centralizar la administración de productos, stock y ventas,
+            incluyendo un sistema personalizado para la gestión manual de cuotas y la futura integración
+            con una tienda online.`,
+    },
+    {
+        date: "2023 — Actualidad",
+        title: "Tecnicatura en Desarrollo Web",
+        role: "Universidad Nacional de Entre Ríos",
+        description: `Actualmente me encuentro a dos materias de finalizar la carrera, donde profundicé mis
+            conocimientos en desarrollo web, programación, bases de datos y construcción de aplicaciones.`,
+    },
+    {
+        date: "2021 — 2023",
+        title: "Formación autodidacta en programación",
+        role: "Cursos y proyectos propios",
+        description: `Comencé mi formación en desarrollo web de manera autodidacta, realizando cursos,
+            desarrollando proyectos y practicando de forma constante antes de iniciar mis estudios
+            universitarios.`,
+    },
+];
+---
+
+<section class="container" id="trayectoria">
+    <h2 data-reveal>Trayectoria</h2>
+    <ol class="timeline">
+        {items.map(item => (
+            <li class="item" data-reveal>
+                <span class="date">{item.date}</span>
+                <h3>{item.title}</h3>
+                <span class="role">{item.role}</span>
+                <p>{item.description}</p>
+            </li>
+        ))}
+    </ol>
+</section>
+
+<style>
+    .timeline {
+        list-style: none;
+        margin: 0;
+        padding: 0 0 0 2rem;
+        border-left: 2px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .item {
+        position: relative;
+        padding: 1.5rem;
+        background-color: var(--surface-secondary);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        transition: border-color var(--transition-normal), transform var(--transition-normal);
+    }
+
+    /* Punto sobre la linea de tiempo */
+    .item::before {
+        content: "";
+        position: absolute;
+        left: calc(-2rem - 7px);
+        top: 1.9rem;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--background);
+        border: 2px solid var(--primary);
+        transition: background-color var(--transition-normal);
+    }
+
+    .item:hover {
+        border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+        transform: translateX(6px);
+    }
+
+    .item:hover::before {
+        background-color: var(--primary);
+    }
+
+    .date {
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        letter-spacing: 0.05em;
+        color: var(--primary);
+    }
+
+    h3 {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 1.6rem;
+        color: var(--text);
+        margin: 0.3rem 0 0;
+    }
+
+    .role {
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+
+    p {
+        margin: 0.75rem 0 0;
+        font-size: 1.1rem;
+    }
+</style>

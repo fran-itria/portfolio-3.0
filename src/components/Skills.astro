@@ -1,70 +1,128 @@
 ---
 import { Icon } from "astro-icon/components";
 
-const frontend = [
-    "Html", 
-    "Css", 
-    "TailwindCSS", 
-    "Typescript", 
-    "React", 
-    "Angular", 
-    "Next.Js", 
-    "Zustand", 
-    "Redux"
-]
+type Skill = { name: string; icon: string };
 
-// Cantidad de copias del listado. Tienen que sobrar copias para que la pantalla
-// siempre quede llena: con 4 copias, al terminar un ciclo todavia hay 3 visibles.
-const copies = 4
+// Los "local:" salen de src/svg, el resto de los sets de iconify instalados
+const categories: { title: string; skills: Skill[] }[] = [
+    {
+        title: "Frontend",
+        skills: [
+            { name: "HTML", icon: "local:Html" },
+            { name: "CSS", icon: "local:Css" },
+            { name: "JavaScript", icon: "local:Javascript" },
+            { name: "TypeScript", icon: "local:Typescript" },
+            { name: "React", icon: "local:React" },
+            { name: "React Native", icon: "simple-icons:react" },
+            { name: "Angular", icon: "local:Angular" },
+            { name: "Next.js", icon: "local:Next.Js" },
+            { name: "Tailwind", icon: "local:TailwindCSS" },
+            { name: "Zustand", icon: "local:Zustand" },
+            { name: "Redux", icon: "local:Redux" },
+        ],
+    },
+    {
+        title: "Backend",
+        skills: [
+            { name: "Nest.js", icon: "local:Nest.Js" },
+            { name: "Node.js", icon: "simple-icons:nodedotjs" },
+            { name: "Python", icon: "simple-icons:python" },
+            { name: "Express", icon: "simple-icons:express" },
+            { name: "Sequelize", icon: "local:Sequelize" },
+            { name: "TypeORM", icon: "local:TypeOrm" },
+        ],
+    },
+    {
+        title: "Base de datos",
+        skills: [
+            { name: "PostgreSQL", icon: "local:PostgreSql" },
+            { name: "MySQL", icon: "simple-icons:mysql" },
+            { name: "Firebase", icon: "local:Firebase" },
+        ],
+    },
+    {
+        title: "Herramientas",
+        skills: [
+            { name: "Git", icon: "simple-icons:git" },
+            { name: "GitHub", icon: "simple-icons:github" },
+            { name: "Docker", icon: "simple-icons:docker" },
+            { name: "Figma", icon: "simple-icons:figma" },
+            { name: "Canva", icon: "simple-icons:canva" },
+        ],
+    },
+];
 
-// Un ciclo = el ancho de una copia = 100% del track / copias
-const shift = `-${100 / copies}%`
+// Cantidad de copias de cada listado. Tienen que sobrar copias para que la pantalla
+// siempre quede llena: las listas cortas necesitan mas copias que las largas.
+const copiesFor = (skills: Skill[]) => Math.max(4, Math.ceil(24 / skills.length));
 ---
 
-<div class="container">
-    <h2>Habilidades</h2>
-    <div>
-        <p>FrontEnd</p>
-        <div class="marquee" style={`--shift: ${shift}`}>
-            <div class="marquee-track">
-                {Array.from({ length: copies }, (_, copy) => (
-                    <div class="marquee-group" aria-hidden={copy > 0 ? "true" : undefined}>
-                        {frontend.map(skill => (
-                            <div class="skill-card">
-                                <Icon name={`local:${skill}`} size={40} title={skill} class="icon"/>
-                                <p>{skill}</p>
-                            </div>
-                        ))}
+<section class="container" id="habilidades">
+    <h2 data-reveal>Habilidades</h2>
+    <div class="rows">
+        {categories.map((category, index) => {
+            const copies = copiesFor(category.skills);
+            // Un ciclo = el ancho de una copia = 100% del track / copias
+            const shift = `-${100 / copies}%`;
+            // La duracion escala con la cantidad de skills para que todas las filas vayan a la misma velocidad
+            const speed = `${category.skills.length * 3}s`;
+            return (
+                <div class="row" data-reveal>
+                    <h3>{category.title}</h3>
+                    <div
+                        class:list={["marquee", { reverse: index % 2 === 1 }]}
+                        style={`--shift: ${shift}; --speed: ${speed}`}
+                    >
+                        <div class="marquee-track">
+                            {Array.from({ length: copies }, (_, copy) => (
+                                <ul class="marquee-group" aria-hidden={copy > 0 ? "true" : undefined}>
+                                    {category.skills.map(skill => (
+                                        <li class="skill-card">
+                                            <span class="circle">
+                                                <Icon name={skill.icon} size={34} class="icon"/>
+                                            </span>
+                                            <span class="label">{skill.name}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            ))}
+                        </div>
                     </div>
-                ))}
-            </div>
-        </div>
+                </div>
+            );
+        })}
     </div>
-</div>
+</section>
 
 
 <style>
-    .container{
-        margin-top: 6rem
+    .rows {
+        display: flex;
+        flex-direction: column;
+        gap: 2.5rem;
     }
 
-     .icon {
-        color: var(--text-secondary)
+    h3 {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: 1.9rem;
+        color: var(--text);
+        margin: 0 0 1rem;
     }
 
     .marquee {
         /* Separacion entre skills */
-        --gap: 4rem;
-        /* Tiempo que tarda en pasar una copia completa: MENOS = MAS RAPIDO */
-        --speed: 12s;
+        --gap: 2.5rem;
 
         overflow: hidden;
+        /* Espacio para que el halo y el salto del hover no se corten */
+        padding-block: 1rem;
         /* Difumina los bordes para que las skills entren y salgan suavemente */
         mask-image: linear-gradient(
             to right,
             transparent,
-            black 10%,
-            black 90%,
+            black 8%,
+            black 92%,
             transparent
         );
     }
@@ -73,6 +131,11 @@ const shift = `-${100 / copies}%`
         display: flex;
         width: max-content;
         animation: scroll var(--speed) linear infinite;
+    }
+
+    /* Las filas impares van en sentido contrario */
+    .reverse .marquee-track {
+        animation-direction: reverse;
     }
 
     .marquee:hover .marquee-track {
@@ -84,7 +147,9 @@ const shift = `-${100 / copies}%`
     .marquee-group {
         display: flex;
         gap: var(--gap);
-        padding-right: var(--gap);
+        padding: 0 var(--gap) 0 0;
+        margin: 0;
+        list-style: none;
         flex-shrink: 0;
     }
 
@@ -92,10 +157,42 @@ const shift = `-${100 / copies}%`
         display: flex;
         flex-direction: column;
         align-items: center;
+        gap: 0.6rem;
+        width: 5.5rem;
     }
 
-    .skill-card p {
-        font-size: 1.5rem;
+    .circle {
+        display: grid;
+        place-items: center;
+        width: 4.5rem;
+        height: 4.5rem;
+        border-radius: 50%;
+        background-color: var(--surface-secondary);
+        border: 1px solid var(--line);
+        box-shadow: 0 0 18px var(--glow);
+        transition: transform var(--transition-normal), box-shadow var(--transition-normal),
+            border-color var(--transition-normal);
+    }
+
+    .skill-card:hover .circle {
+        transform: translateY(-6px);
+        border-color: var(--primary);
+        box-shadow: 0 0 28px var(--glow), 0 0 0 4px color-mix(in srgb, var(--primary) 15%, transparent);
+    }
+
+    .icon {
+        color: var(--text-secondary);
+        transition: color var(--transition-normal);
+    }
+
+    .skill-card:hover .icon {
+        color: var(--primary);
+    }
+
+    .label {
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        color: var(--text-secondary);
         white-space: nowrap;
     }
 

@@ -10,6 +10,14 @@
     --text: #231B1D;
     --text-secondary: #695B5E;
     --border: #e7dadb;
+    /* Borde de cards y chips */
+    --line: #e7dadb;
+    /* Halo rosado de la foto, chips y hover de cards */
+    --glow: rgba(168, 50, 74, 0.18);
+
+    --font-serif: "EB Garamond", Georgia, serif;
+    --font-display: "Cormorant Garamond", "EB Garamond", Georgia, serif;
+    --font-sans: "Urbanist", system-ui, sans-serif;
 
     --radius-sm: 8px;
     --radius-md: 14px;
@@ -19,12 +27,15 @@
 
     --transition-fast: 150ms ease;
     --transition-normal: 300ms ease;
+
+    --nav-height: 4.5rem;
+    --page-padding: clamp(1.25rem, 5vw, 5rem);
 }
 
 [data-theme="dark"] {
     --background: #0D0B0C;
     --surface: #171214;
-    --surface-secondary: #211719;
+    --surface-secondary: #1D1517;
 
     --primary: #E85D75;
     --primary-hover: #F07188;
@@ -33,38 +44,104 @@
     --text: #F7F3F4;
     --text-secondary: #BDB4B7;
     --border: #141414;
+    --line: #2E2226;
+    --glow: rgba(232, 93, 117, 0.22);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+    /* Que las anclas no queden tapadas por el navbar fijo */
+    scroll-padding-top: var(--nav-height);
+}
+
+body {
+    font-family: var(--font-serif);
+    color: var(--text);
+    transition: background-color var(--transition-normal), color var(--transition-normal);
 }
 
 p {
-    font-size: 2rem;
-    padding: 0;
+    font-size: 1.2rem;
+    line-height: 1.6;
     color: var(--text-secondary);
 }
 
 h2 {
-    font-size: 4rem;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(2.8rem, 6vw, 4.2rem);
+    line-height: 1;
     color: var(--primary);
+    margin: 0 0 2.5rem;
 }
 
-button {
+section {
+    padding-inline: var(--page-padding);
+    padding-block: 5rem;
+    max-width: 1400px;
+    margin-inline: auto;
+}
+
+/* Botones: se usa en <button> y en <a class="btn"> */
+button,
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
     border: 2px var(--primary) solid;
     background-color: transparent;
     padding-inline: 2rem;
     padding-block: 0.5rem;
     border-radius: 50px;
     color: var(--primary);
-    font-weight: bold;
-    font-size: 1rem;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: background-color var(--transition-fast), color var(--transition-fast),
+        transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-button:hover {
+button:hover,
+.btn:hover {
     background-color: var(--primary);
     color: var(--surface);
     cursor: pointer;
 }
 
-* {
-    box-sizing: border-box;
+.btn-filled {
+    background-color: var(--primary);
+    color: var(--surface);
+}
+
+.btn-filled:hover {
+    background-color: var(--primary-hover);
+    border-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px var(--glow);
+}
+
+/* Antes de que corra GSAP ocultamos lo que se anima para evitar el parpadeo.
+   La clase .js la agrega el Layout, asi que sin JS todo se ve normal. */
+.js [data-hero],
+.js [data-reveal] {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .js [data-hero],
+    .js [data-reveal] {
+        opacity: 1;
+    }
 }
 
 /* El Loader agrega esta clase mientras esta visible y la quita al terminar */

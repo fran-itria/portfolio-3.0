@@ -2,14 +2,25 @@
 import "../styles/global.css";
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Franco Itria — Desarrollador Full Stack de aplicaciones web y sistemas orientados a resolver necesidades reales de negocio." />
 		<link rel="icon" type="image/png" href="/icons-web.png" />
-		<!-- <link rel="icon" href="/favicon.ico" /> -->
 		<meta name="generator" content={Astro.generator} />
-		<title>Portafolio Web</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:wght@400;500;600&family=Urbanist:wght@400;500&display=swap"
+			rel="stylesheet"
+		/>
+		<title>Franco Itria | Desarrollador Full Stack</title>
+		<!-- Corre antes de pintar: aplica el tema guardado y marca que hay JS -->
+		<script is:inline>
+			document.documentElement.classList.add("js");
+			document.documentElement.dataset.theme = localStorage.getItem("theme") ?? "dark";
+		</script>
 	</head>
 	<body>
 		<slot />
@@ -24,3 +35,26 @@ import "../styles/global.css";
 		min-height: 100%;
 	}
 </style>
+
+<script>
+	import gsap from "gsap";
+	import { ScrollTrigger } from "gsap/ScrollTrigger";
+	gsap.registerPlugin(ScrollTrigger);
+
+	// Aparicion suave de cada bloque marcado con data-reveal al entrar en pantalla
+	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+		gsap.set("[data-reveal]", { opacity: 1 });
+	} else {
+		ScrollTrigger.batch("[data-reveal]", {
+			start: "top 88%",
+			once: true,
+			onEnter: (elements) =>
+				gsap.fromTo(
+					elements,
+					{ opacity: 0, y: 40 },
+					// clearProps: sin esto el transform inline de GSAP pisa los hover de CSS
+					{ opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.12, clearProps: "transform" }
+				),
+		});
+	}
+</script>

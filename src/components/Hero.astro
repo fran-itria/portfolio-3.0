@@ -1,0 +1,211 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import fotoCv from "../assets/Foto_CV.jpg";
+import { links } from "../data/links";
+---
+
+<section class="hero" id="inicio">
+    <div class="photo-wrapper" data-hero>
+        <Image src={fotoCv} alt="Foto de Franco Itria" width={400} height={400} class="photo" loading="eager" />
+    </div>
+    <div class="first-information">
+        <span class="status" data-hero><span class="dot"></span>Disponible para nuevos proyectos</span>
+        <h1 data-hero>Hola, soy <span class="name">Franco Itria</span></h1>
+        <p class="role" data-hero>Desarrollador Full Stack</p>
+        <p class="tagline" data-hero>de aplicaciones web y sistemas orientados a resolver necesidades reales de negocio.</p>
+        <div class="buttons" data-hero>
+            <a class="btn btn-filled" href="#proyectos">
+                Ver proyectos <Icon name="fa6-solid:arrow-right" size={14} />
+            </a>
+            <span class="separator" aria-hidden="true"></span>
+            <a class="btn" href={links.cv} download>
+                Descargar CV <Icon name="fa6-solid:download" size={14} />
+            </a>
+        </div>
+    </div>
+    <a class="scroll-hint" href="#proyectos" aria-label="Ir a proyectos" data-hero>
+        <span></span>
+    </a>
+</section>
+
+<style>
+    .hero {
+        position: relative;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(2rem, 6vw, 6rem);
+        padding-top: calc(var(--nav-height) + 2rem);
+    }
+
+    .photo-wrapper {
+        flex-shrink: 0;
+        border-radius: 50%;
+        /* Halo rosado como en el diseño */
+        box-shadow: 0 0 60px 10px var(--glow), 0 0 0 1px var(--line);
+    }
+
+    .photo {
+        display: block;
+        width: clamp(200px, 26vw, 340px);
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 50%;
+        border: 0.3rem solid var(--surface);
+    }
+
+    .first-information {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        max-width: 38rem;
+    }
+
+    .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-family: var(--font-sans);
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        border: 1px solid var(--line);
+        background-color: var(--surface-secondary);
+        padding: 0.35rem 1rem;
+        border-radius: 50px;
+        margin-bottom: 1.5rem;
+    }
+
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #3ecf8e;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0.6); }
+        70% { box-shadow: 0 0 0 10px rgba(62, 207, 142, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(62, 207, 142, 0); }
+    }
+
+    h1 {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: clamp(2rem, 4vw, 3rem);
+        color: var(--text-secondary);
+        margin: 0;
+        line-height: 1.1;
+    }
+
+    .name {
+        display: inline-block;
+        font-size: clamp(3rem, 7vw, 5rem);
+        color: var(--text);
+        text-decoration: underline 0.25rem;
+        text-underline-offset: 0.6rem;
+    }
+
+    .role {
+        font-family: var(--font-sans);
+        font-size: clamp(1.4rem, 2.6vw, 2rem);
+        letter-spacing: 0.15em;
+        color: var(--text);
+        margin: 1.5rem 0 0.5rem;
+    }
+
+    .tagline {
+        max-width: 26rem;
+        margin: 0;
+    }
+
+    .buttons {
+        margin-top: 2rem;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.5rem;
+    }
+
+    .separator {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--primary);
+    }
+
+    .scroll-hint {
+        position: absolute;
+        bottom: 2rem;
+        left: 50%;
+        translate: -50% 0;
+        width: 26px;
+        height: 42px;
+        border: 2px solid var(--line);
+        border-radius: 20px;
+        display: flex;
+        justify-content: center;
+    }
+
+    .scroll-hint span {
+        width: 4px;
+        height: 8px;
+        margin-top: 8px;
+        border-radius: 2px;
+        background-color: var(--primary);
+        animation: scroll-hint 1.8s ease-in-out infinite;
+    }
+
+    @keyframes scroll-hint {
+        0% { transform: translateY(0); opacity: 1; }
+        80% { transform: translateY(14px); opacity: 0; }
+        100% { transform: translateY(0); opacity: 0; }
+    }
+
+    @media (max-width: 820px) {
+        .hero {
+            flex-direction: column;
+            padding-bottom: 6rem;
+        }
+
+        .separator {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dot,
+        .scroll-hint span {
+            animation: none;
+        }
+    }
+</style>
+
+<script>
+    import gsap from "gsap";
+
+    function intro() {
+        document.body.classList.remove("loader-active");
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            gsap.set("[data-hero]", { opacity: 1 });
+            return;
+        }
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.fromTo(".photo-wrapper", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1 })
+          .fromTo(".first-information [data-hero]", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, stagger: 0.12 }, "-=0.6")
+          .fromTo(".scroll-hint", { opacity: 0 }, { opacity: 1, duration: 0.6 });
+    }
+
+    // Si el Loader esta activo esperamos a que termine; si no, arrancamos directo
+    if (document.getElementById("page-loader")) {
+        window.addEventListener("loader-finished", intro, { once: true });
+    } else {
+        intro();
+    }
+</script>

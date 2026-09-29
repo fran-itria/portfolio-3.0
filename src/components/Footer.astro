@@ -1,0 +1,59 @@
+---
+import { Icon } from "astro-icon/components";
+import { links } from "../data/links";
+
+const socials = [
+    { label: "LinkedIn", href: links.linkedin, icon: "fa6-brands:linkedin" },
+    { label: "GitHub", href: links.github, icon: "fa6-brands:github" },
+    { label: "Email", href: `mailto:${links.email}`, icon: "fa6-solid:envelope" },
+];
+---
+
+<footer class="footer">
+    <span>Franco Itria · Desarrollador Full Stack</span>
+    <div class="socials">
+        {socials.map(social => (
+            <a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
+                <Icon name={social.icon} size={24} />
+            </a>
+        ))}
+    </div>
+    <span>© {new Date().getFullYear()}</span>
+</footer>
+
+<style>
+    .footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding: 1.5rem var(--page-padding);
+        border-top: 1px solid var(--line);
+        background-color: var(--surface);
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+    }
+
+    .socials {
+        display: flex;
+        gap: 1.5rem;
+    }
+
+    .socials a {
+        color: var(--text);
+        transition: color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .socials a:hover {
+        color: var(--primary);
+        transform: translateY(-3px);
+    }
+
+    @media (max-width: 640px) {
+        .footer {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>

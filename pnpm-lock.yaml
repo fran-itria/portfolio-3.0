@@ -5,9 +5,15 @@ settings:
   excludeLinksFromLockfile: false
 
 dependencies:
+  '@iconify-json/fa6-brands':
+    specifier: ^1.2.6
+    version: 1.2.6
   '@iconify-json/fa6-solid':
     specifier: ^1.2.4
     version: 1.2.4
+  '@iconify-json/simple-icons':
+    specifier: ^1.2.98
+    version: 1.2.98
   astro:
     specifier: ^7.2.2
     version: 7.2.2(@emnapi/core@1.11.3)(@emnapi/runtime@1.11.3)
@@ -609,8 +615,20 @@ packages:
     dev: false
     optional: true
 
+  /@iconify-json/fa6-brands@1.2.6:
+    resolution: {integrity: sha512-twL3X4KWcxAhbc1vz/mIDsVr+CAItk1/EIfxKUVQtpv6O4eydk5KNYqTZWdvJNHGInUgd6vKg21aWfVgb5DXEg==}
+    dependencies:
+      '@iconify/types': 2.0.0
+    dev: false
+
   /@iconify-json/fa6-solid@1.2.4:
     resolution: {integrity: sha512-LmDNNdJVyvF5mPm1yxWvL8KjCc/E8LzoqnF1LNTVpyY2ZJRUlGOWuPIThdbuFBF2IovgttkIyumhyqfmlHdwKg==}
+    dependencies:
+      '@iconify/types': 2.0.0
+    dev: false
+
+  /@iconify-json/simple-icons@1.2.98:
+    resolution: {integrity: sha512-35CEBG1H/3nsohVgJaRWtOZ/P5syRTL++ZXTISdQSC76o1mAFXngFoSm9EOnnBiDApKPu8WN/DY+z69yCycL9A==}
     dependencies:
       '@iconify/types': 2.0.0
     dev: false

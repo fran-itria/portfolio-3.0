@@ -1,29 +1,27 @@
 ---
 import Loader from '../components/Loader.astro';
 import NavBar from '../components/NavBar.astro';
-import About from '../components/About.astro';
+import Hero from '../components/Hero.astro';
 import Proyects from '../components/Proyects.astro';
-import Layout from '../layouts/Layout.astro';
 import Skills from '../components/Skills.astro';
+import About from '../components/About.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout>
 	<NavBar />
 	<!-- <Loader /> -->
-	 <div id="about-container"></div>
-	 <div class="rest-components">
-		 <About />
-		 <div id="projects-container"></div>
-		 <Proyects />
-		 <Skills />
-	</div>
+	<main>
+		<!-- Orden pensado para impactar de entrada: presentación → trabajo real → stack → perfil -->
+		<Hero />
+		<Proyects />
+		<Skills />
+		<About />
+		<Experience />
+		<Contact />
+	</main>
+	<Footer />
 </Layout>
-
-<style>
-	.rest-components {
-		padding-inline: 5rem;
-		/* 4.5rem del navbar fijo + aire */
-		padding-top: 7rem;
-		padding-bottom: 5rem;
-	}
-</style>
