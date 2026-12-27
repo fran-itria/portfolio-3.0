@@ -15,7 +15,8 @@ type Project = {
     inProgress?: boolean;
     technologies: string[];
     web?: string;
-    code: string;
+    // Sin code si el repositorio es privado
+    code?: string;
 };
 
 // El primero es el proyecto destacado
@@ -36,22 +37,34 @@ const projects: Project[] = [
                 "Actualización automática de órdenes",
                 "Panel administrativo con métricas",
             ],
-            technologies: ["Typescript", "Nest.Js", "Sequelize", "React", "TailwindCSS"],
+            technologies: ["Typescript", "Nest.Js", "PostgreSql", "Sequelize", "React", "TailwindCSS"],
             web: "https://matesparana.com.ar",
-            code: "https://github.com/fran-itria/MatesParana-Backend"
         },
         {
             image: MonaStudio,
             background: "linear-gradient(135deg, #fdf3ee, #f6dcdc)",
             alt: "Logo de Mona Studio",
             name: "Mona Studio",
-            description: `Desarrollo del backend de una plataforma de gestión comercial,
-                con integración de pagos mediante Mercado Pago,
+            description: `Desarrollo del backend y de la web de administración de una plataforma
+                de gestión comercial, con integración de pagos mediante Mercado Pago,
                 notificaciones automáticas por correo electrónico y administración
                 de productos, usuarios, órdenes y servicios.`,
-            technologies: ["Typescript", "Nest.Js", "TypeOrm", "Firebase", "Mercadopago"],
-            web: "https://monaestudio.netlify.app",
+            technologies: ["Typescript", "Nest.Js", "TypeOrm", "PostgreSql", "Firebase", "Mercadopago", "React"],
+            web: "https://monastudio-h.netlify.app",
             code: "https://github.com/fran-itria/MonaStudio_Backend"
+        },
+        {
+            background: "linear-gradient(135deg, #b8621b, #5c2a0c)",
+            alt: "TortasFritas FT",
+            name: "TortasFritas FT",
+            description: `App de delivery para un negocio de comidas y panificados, pensada para
+                clientes, repartidores y administradores. Ya cuenta con la base para gestionar
+                productos con gustos y extras, stock y pedidos. Las próximas etapas incluyen
+                seguimiento del envío en el mapa, chat, premios por puntos y control de
+                gastos e ingresos.`,
+            inProgress: true,
+            technologies: ["Typescript", "Nest.Js", "TypeOrm", "PostgreSql", "React"],
+            code: "https://github.com/fran-itria/TortasFritas-2.0"
         },
         {
             background: "linear-gradient(135deg, var(--primary), #5a1a28)",
@@ -61,7 +74,7 @@ const projects: Project[] = [
                 Permite registrar ventas en cuotas, hacer el seguimiento de los pagos
                 de cada cliente, administrar el catálogo de productos y gestionar
                 el estado de las órdenes desde un único panel.`,
-            technologies: ["Typescript", "Nest.Js", "TypeOrm"],
+            technologies: ["Typescript", "Nest.Js", "TypeOrm", "PostgreSql"],
             code: "https://github.com/fran-itria/smart-store"
         }
     ];
@@ -105,9 +118,11 @@ const projects: Project[] = [
                                 Web <Icon name="fa6-solid:arrow-up-right-from-square" size={13} />
                             </a>
                         )}
-                        <a class="btn" href={project.code} target="_blank" rel="noopener noreferrer">
-                            Código <Icon name="fa6-solid:code" size={14} />
-                        </a>
+                        {project.code && (
+                            <a class="btn" href={project.code} target="_blank" rel="noopener noreferrer">
+                                Código <Icon name="fa6-solid:code" size={14} />
+                            </a>
+                        )}
                     </div>
                 </div>
             </article>
@@ -119,7 +134,7 @@ const projects: Project[] = [
 <style>
     .projects {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, 1fr);
         gap: 2rem;
     }
 
@@ -169,6 +184,7 @@ const projects: Project[] = [
     }
 
     .placeholder {
+        text-align: center;
         font-family: var(--font-display);
         font-size: 3rem;
         font-weight: 600;
