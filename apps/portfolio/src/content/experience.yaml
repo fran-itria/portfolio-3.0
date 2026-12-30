@@ -4,9 +4,9 @@
   title: Mates Paraná
   role: Desarrollador Full Stack Freelance
   description: >-
-    Desarrollo del backend y el panel de administración de un e-commerce con dos sucursales,
-    en producción desde agosto de 2026: pagos con Payway y Talo, envíos con Correo Argentino,
-    control de stock y caja por sucursal y estadísticas de ventas.
+    Desarrollo del backend y el panel de administración de un e-commerce con dos sucursales, en
+    producción desde agosto de 2026: pagos con Payway y Talo, envíos con Correo Argentino, control
+    de stock y caja por sucursal y estadísticas de ventas.
 
 - id: mona-studio
   order: 2
@@ -15,8 +15,8 @@
   role: Desarrollador Full Stack Freelance
   description: >-
     Desarrollo de la API REST y de la web de administración en React de la tienda online de un
-    estudio de maquillaje, con catálogo, stock de combos, órdenes transaccionales y pagos
-    con Mercado Pago.
+    estudio de maquillaje, con catálogo, stock de combos, órdenes transaccionales y pagos con
+    Mercado Pago.
 
 - id: tecnicatura
   order: 3
@@ -24,8 +24,8 @@
   title: Técnico en Desarrollo Web
   role: Universidad Nacional de Entre Ríos
   description: >-
-    Finalicé la Tecnicatura en Desarrollo Web, donde profundicé mis conocimientos
-    en desarrollo web, programación, bases de datos y construcción de aplicaciones.
+    Finalicé la Tecnicatura en Desarrollo Web, donde profundicé mis conocimientos en desarrollo web,
+    programación, bases de datos y construcción de aplicaciones.
 
 - id: autodidacta
   order: 4
@@ -33,8 +33,8 @@
   title: Formación autodidacta en programación
   role: Cursos y proyectos propios
   description: >-
-    Comencé mi formación en desarrollo web de manera autodidacta, realizando cursos,
-    desarrollando proyectos y practicando de forma constante antes de iniciar la Tecnicatura.
+    Comencé mi formación en desarrollo web de manera autodidacta, realizando cursos, desarrollando
+    proyectos y practicando de forma constante antes de iniciar la Tecnicatura.
 
 - id: ingenieria-informatica
   order: 5

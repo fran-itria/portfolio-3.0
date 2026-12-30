@@ -1,0 +1,7 @@
+order: 5
+name: Automotes Mega
+description: "Web principal informativa de Automotores Mega y aplicación de escritorio para la
+  modificación de la web y la información dinámica"
+background: "linear-gradient(135deg, #5c5c5c, #000000)"
+technologies: [ Javascript, React ]
+inProgress: true
