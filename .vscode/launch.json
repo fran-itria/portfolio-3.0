@@ -4,6 +4,7 @@
     {
       "command": "./node_modules/.bin/astro dev",
       "name": "Development server",
+      "cwd": "${workspaceFolder}/apps/portfolio",
       "request": "launch",
       "type": "node-terminal"
     }
