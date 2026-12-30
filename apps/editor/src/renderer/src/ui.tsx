@@ -54,6 +54,7 @@ export function Field(props: {
     rows?: number;
     placeholder?: string;
     hideLabel?: boolean;
+    type?: 'text' | 'password';
 }) {
     const id = useId();
     // El error aparece al salir del campo, no mientras se escribe por primera vez
@@ -74,7 +75,7 @@ export function Field(props: {
             <label htmlFor={id} className={props.hideLabel ? 'sr-only' : 'label'}>
                 {props.label}
             </label>
-            {props.rows ? <textarea rows={props.rows} {...common} /> : <input {...common} />}
+            {props.rows ? <textarea rows={props.rows} {...common} /> : <input type={props.type ?? 'text'} autoComplete="off" spellCheck={props.type !== 'password'} {...common} />}
             {error && (
                 <p id={`${id}-error`} className="error" role="alert">
                     {error}

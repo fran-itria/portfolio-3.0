@@ -1,6 +1,6 @@
 ## Structure
 
-pnpm monorepo: `apps/portfolio` (Astro site) and `apps/editor` (Electron app that edits the site's content in `apps/portfolio/src/content`).
+pnpm monorepo: `apps/portfolio` (Astro site) and `apps/editor` (Electron app that edits the site's content through the GitHub API, working on its own downloaded copy).
 
 When changing a field in `apps/portfolio/src/content.config.ts`, update `apps/editor/src/shared/schema.ts` too.
 

@@ -46,7 +46,7 @@ export function SitePreview() {
             {url && <iframe className={mobile ? 'site-frame mobile' : 'site-frame'} title="Mi sitio" src={`${url}/#${anchor}`} />}
             {!result && (
                 <p className="empty" role="status">
-                    Abriendo tu sitio…
+                    Abriendo tu sitio… La primera vez hay que descargar sus dependencias y puede tardar unos minutos.
                 </p>
             )}
             {result?.status === 'error' && (

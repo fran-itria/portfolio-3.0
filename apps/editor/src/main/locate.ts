@@ -1,33 +1,10 @@
 import { execFile } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
-
-/** Acepta la carpeta del repo o directamente la del sitio */
-export function findPortfolio(folder: string): string | null {
-    return [folder, join(folder, 'apps/portfolio')].find((dir) => existsSync(join(dir, 'src/content/profile.yaml'))) ?? null;
-}
-
-/** La app instalada no sabe dónde está el repo: recuerda la carpeta que se eligió la primera vez */
-export class Settings {
-    constructor(private readonly file: string) {}
-
-    get folder(): string | null {
-        try {
-            const { folder } = JSON.parse(readFileSync(this.file, 'utf8'));
-            return typeof folder === 'string' ? folder : null;
-        } catch {
-            return null;
-        }
-    }
-
-    set folder(folder: string) {
-        writeFileSync(this.file, JSON.stringify({ folder }, null, 2));
-    }
-}
 
 /**
  * Busca el Node del usuario. Abierta desde el menú, la app no recibe el PATH de la terminal, y nvm

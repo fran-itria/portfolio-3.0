@@ -1,23 +1,23 @@
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent, shell } from 'electron';
-import type { DirtyState, Snapshot } from '../shared/api';
+import { app, BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent, safeStorage, shell } from 'electron';
+import type { DirtyState, PublishResult, Resolution, Snapshot } from '../shared/api';
 import type { Section } from '../shared/schema';
-import { GitBaseline } from './changes';
-import { ContentStore, IMAGE_TYPES } from './content';
+import { Connection } from './connection';
+import { IMAGE_TYPES } from './content';
+import { GitHubError } from './github';
 import { IconLibrary } from './icons';
-import { findPortfolio, Settings } from './locate';
 import { Preview } from './preview';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const page = join(here, '../renderer/index.html');
 const devUrl = app.isPackaged ? undefined : process.env.ELECTRON_RENDERER_URL;
 
-// Se crean en openPortfolio(), antes de abrir la ventana
-let store: ContentStore;
-let icons: IconLibrary;
-let baseline: GitBaseline;
+const connection = new Connection(app.getPath('userData'), {
+    available: () => safeStorage.isEncryptionAvailable(),
+    encrypt: (text) => safeStorage.encryptString(text),
+    decrypt: (data) => safeStorage.decryptString(data),
+});
 let preview: Preview | undefined;
 let window: BrowserWindow | null = null;
 let dirty: DirtyState = 'clean';
@@ -34,16 +34,23 @@ function handle(channel: string, fn: (...args: any[]) => unknown) {
     });
 }
 
+function workspace() {
+    if (!connection.workspace) throw new Error('La app no está conectada a GitHub.');
+    return connection.workspace;
+}
+const store = () => workspace().store;
+const icons = () => new IconLibrary(workspace().site);
+
 async function snapshot(): Promise<Snapshot> {
-    const revision = await store.revision();
-    const content = await store.read();
+    const revision = await store().revision();
+    const content = await store().read();
     const used = new Set(content.skills.flatMap((c) => c.skills.map((s) => s.icon)));
     return {
         content,
         revision,
-        images: await store.images(content),
-        icons: Object.fromEntries([...used].map((id) => [id, icons.svg(id) ?? ''])),
-        technologies: icons.technologies(),
+        images: await store().images(content),
+        icons: Object.fromEntries([...used].map((id) => [id, icons().svg(id) ?? ''])),
+        technologies: icons().technologies(),
     };
 }
 
@@ -52,26 +59,52 @@ async function pickFile(name: string, extensions: string[]) {
     return result.canceled ? null : (result.filePaths[0] ?? null);
 }
 
+handle('start', () => {
+    stopPreview();
+    return connection.start();
+});
+handle('connect', (repo: string, token: string) => {
+    stopPreview();
+    return connection.connect(String(repo), String(token));
+});
+handle('disconnect', () => {
+    stopPreview();
+    return connection.disconnect();
+});
+handle('resolve', (resolution: Resolution) => connection.resolve(resolution === 'mine' ? 'mine' : 'theirs'));
+handle('publish', async (): Promise<PublishResult> => {
+    try {
+        return await workspace().publish();
+    } catch (error) {
+        const message = error instanceof GitHubError ? error.message : 'No se pudieron subir los cambios. Siguen guardados en esta computadora.';
+        return { status: 'error', message };
+    }
+});
 handle('load', snapshot);
-handle('revision', () => store.revision());
+handle('revision', () => store().revision());
 handle('save', (section: Section, value, revision: string) => {
     if (!['profile', 'projects', 'skills', 'experience'].includes(section)) throw new Error('Sección desconocida.');
-    return store.save(section, value, revision, icons.has);
+    return store().save(section, value, revision, icons().has);
 });
 handle('pickImage', async (target: 'profile' | 'project') => {
     const file = await pickFile('Imágenes', Object.keys(IMAGE_TYPES).map((ext) => ext.slice(1)));
-    return file && store.importImage(file, target === 'profile' ? 'profile' : 'project');
+    return file && store().importImage(file, target === 'profile' ? 'profile' : 'project');
 });
 handle('pickCv', async () => {
     const file = await pickFile('PDF', ['pdf']);
-    return file && store.importCv(file);
+    return file && store().importCv(file);
 });
-handle('searchIcons', (query: string) => icons.search(String(query)));
-handle('iconSvg', (id: string) => icons.svg(String(id)) ?? '');
-handle('changes', () => baseline.changes());
-handle('discard', (id: string) => baseline.discard(String(id)));
-handle('startPreview', () => preview!.start());
+handle('searchIcons', (query: string) => icons().search(String(query)));
+handle('iconSvg', (id: string) => icons().svg(String(id)) ?? '');
+handle('changes', () => workspace().changes());
+handle('discard', (id: string) => workspace().discard(String(id)));
+handle('startPreview', () => (preview ??= new Preview(workspace().site)).start());
 handle('openExternal', (url: string) => openExternal(url));
+
+function stopPreview() {
+    preview?.stop();
+    preview = undefined;
+}
 
 ipcMain.on('dirty', (event, state: DirtyState) => {
     if (event.senderFrame === window?.webContents.mainFrame) dirty = state;
@@ -102,44 +135,6 @@ async function closeSafely(win: BrowserWindow) {
         if (response === 0) return;
     }
     win.destroy();
-}
-
-/** Carpeta del sitio: la de este repo en desarrollo, la elegida por el usuario en la app instalada */
-async function locatePortfolio(): Promise<string | null> {
-    if (process.env.PORTFOLIO_DIR) return findPortfolio(process.env.PORTFOLIO_DIR);
-    if (!app.isPackaged) return findPortfolio(join(app.getAppPath(), '../portfolio'));
-    const settings = new Settings(join(app.getPath('userData'), 'settings.json'));
-    const known = settings.folder && findPortfolio(settings.folder);
-    if (known) return known;
-    let message = 'Elegí la carpeta de tu portafolio';
-    let detail = 'Es la carpeta del repositorio. La app la va a recordar para la próxima vez.';
-    for (;;) {
-        const { response } = await dialog.showMessageBox({ type: 'info', message, detail, buttons: ['Elegir carpeta', 'Salir'], defaultId: 0, cancelId: 1 });
-        if (response !== 0) return null;
-        const { canceled, filePaths } = await dialog.showOpenDialog({ title: 'Carpeta del portafolio', properties: ['openDirectory'] });
-        if (canceled) continue;
-        const found = findPortfolio(filePaths[0]);
-        if (found) {
-            settings.folder = found;
-            return found;
-        }
-        message = 'Esa carpeta no tiene el portafolio';
-        detail = 'Elegí la carpeta del repositorio, la que contiene “apps”.';
-    }
-}
-
-async function openPortfolio() {
-    const root = await locatePortfolio();
-    if (!root) return app.quit();
-    if (!existsSync(join(root, 'node_modules/astro'))) {
-        dialog.showErrorBox('Faltan las dependencias del portafolio', `Corré “pnpm install” en la carpeta del repositorio y volvé a abrir la app.\n\n${root}`);
-        return app.quit();
-    }
-    store = new ContentStore(root);
-    icons = new IconLibrary(root);
-    baseline = new GitBaseline(store);
-    preview = new Preview(root);
-    createWindow();
 }
 
 function createWindow() {
@@ -181,9 +176,8 @@ else {
         if (window?.isMinimized()) window.restore();
         window?.focus();
     });
-    app.whenReady().then(openPortfolio);
+    app.whenReady().then(createWindow);
 }
-// Mientras se elige la carpeta todavía no hay ventana: cerrar un diálogo no tiene que cerrar la app
-app.on('window-all-closed', () => preview && app.quit());
-app.on('will-quit', () => preview?.stop());
+app.on('window-all-closed', () => app.quit());
+app.on('will-quit', stopPreview);
 for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => app.quit());
