@@ -1,6 +1,8 @@
 ---
 import "../styles/global.css";
-const name = "Franco Itria"
+import { getProfile } from "../data/content";
+
+const { name } = await getProfile();
 ---
 
 <div class="loader-container" id="page-loader">

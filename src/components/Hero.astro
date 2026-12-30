@@ -1,19 +1,20 @@
 ---
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import fotoCv from "../assets/Foto_CV.jpg";
-import { links } from "../data/links";
+import { getProfile } from "../data/content";
+
+const { name, role, tagline, availability, photo, links } = await getProfile();
 ---
 
 <section class="hero" id="inicio">
     <div class="photo-wrapper" data-hero>
-        <Image src={fotoCv} alt="Foto de Franco Itria" width={400} height={400} class="photo" loading="eager" />
+        <Image src={photo} alt={`Foto de ${name}`} width={400} height={400} class="photo" loading="eager" />
     </div>
     <div class="first-information">
-        <span class="status" data-hero><span class="dot"></span>Disponible para nuevos proyectos</span>
-        <h1 data-hero>Hola, soy <span class="name">Franco Itria</span></h1>
-        <p class="role" data-hero>Desarrollador Full Stack</p>
-        <p class="tagline" data-hero>de aplicaciones web y sistemas orientados a resolver necesidades reales de negocio.</p>
+        {availability && <span class="status" data-hero><span class="dot"></span>{availability}</span>}
+        <h1 data-hero>Hola, soy <span class="name">{name}</span></h1>
+        <p class="role" data-hero>{role}</p>
+        <p class="tagline" data-hero>{tagline}</p>
         <div class="buttons" data-hero>
             <a class="btn btn-filled" href="#proyectos">
                 Ver proyectos <Icon name="fa6-solid:arrow-right" size={14} />

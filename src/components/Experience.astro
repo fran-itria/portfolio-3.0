@@ -1,42 +1,7 @@
 ---
-const items = [
-    {
-        date: "Enero 2026 — Diciembre 2026",
-        title: "Mates Paraná",
-        role: "Desarrollador Full Stack Freelance",
-        description: `Desarrollo del backend y el panel de administración de un e-commerce con dos sucursales,
-            en producción desde agosto de 2026: pagos con Payway y Talo, envíos con Correo Argentino,
-            control de stock y caja por sucursal y estadísticas de ventas.`,
-    },
-    {
-        date: "Marzo 2026 — Noviembre 2026",
-        title: "Mona Studio",
-        role: "Desarrollador Full Stack Freelance",
-        description: `Desarrollo de la API REST y de la web de administración en React de la tienda online de un
-            estudio de maquillaje, con catálogo, stock de combos, órdenes transaccionales y pagos
-            con Mercado Pago.`,
-    },
-    {
-        date: "2023 — 2026",
-        title: "Técnico en Desarrollo Web",
-        role: "Universidad Nacional de Entre Ríos",
-        description: `Finalicé la Tecnicatura en Desarrollo Web, donde profundicé mis conocimientos
-            en desarrollo web, programación, bases de datos y construcción de aplicaciones.`,
-    },
-    {
-        date: "2021 — 2023",
-        title: "Formación autodidacta en programación",
-        role: "Cursos y proyectos propios",
-        description: `Comencé mi formación en desarrollo web de manera autodidacta, realizando cursos,
-            desarrollando proyectos y practicando de forma constante antes de iniciar la Tecnicatura.`,
-    },
-    {
-        date: "2020 — 2022",
-        title: "Ingeniería en Informática (cursada parcial)",
-        role: "Universidad Nacional del Litoral",
-        description: "Cursé parcialmente la carrera de Ingeniería en Informática.",
-    },
-];
+import { getExperience } from "../data/content";
+
+const items = await getExperience();
 ---
 
 <section class="container" id="trayectoria">

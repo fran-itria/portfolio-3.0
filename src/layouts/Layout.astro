@@ -1,12 +1,15 @@
 ---
 import "../styles/global.css";
+import { getProfile } from "../data/content";
+
+const { name, role, tagline } = await getProfile();
 ---
 <!doctype html>
 <html lang="es" data-theme="dark">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Franco Itria — Desarrollador Full Stack de aplicaciones web y sistemas orientados a resolver necesidades reales de negocio." />
+		<meta name="description" content={`${name} — ${role} ${tagline}`} />
 		<link rel="icon" type="image/png" href="/icons-web.png" />
 		<meta name="generator" content={Astro.generator} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,7 +18,7 @@ import "../styles/global.css";
 			href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=EB+Garamond:wght@400;500;600&family=Urbanist:wght@400;500&display=swap"
 			rel="stylesheet"
 		/>
-		<title>Franco Itria | Desarrollador Full Stack</title>
+		<title>{`${name} | ${role}`}</title>
 		<!-- Corre antes de pintar: aplica el tema guardado y marca que hay JS -->
 		<script is:inline>
 			document.documentElement.classList.add("js");

@@ -1,0 +1,12 @@
+order: 3
+name: TortasFritas FT
+background: "linear-gradient(135deg, #b8621b, #5c2a0c)"
+description: >-
+  App de delivery para un negocio de comidas y panificados, pensada para
+  clientes, repartidores y administradores. Ya cuenta con la base para gestionar
+  productos con gustos y extras, stock y pedidos. Las próximas etapas incluyen
+  seguimiento del envío en el mapa, chat, premios por puntos y control de
+  gastos e ingresos.
+inProgress: true
+technologies: [Typescript, Nest.Js, TypeOrm, PostgreSql, React]
+code: https://github.com/fran-itria/TortasFritas-2.0

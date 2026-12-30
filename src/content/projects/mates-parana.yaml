@@ -1,0 +1,17 @@
+order: 1
+name: Mates Paraná
+image: ../../assets/Logo_MatesParana.webp
+background: "linear-gradient(135deg, #1e2b22, #3b4f3f)"
+description: >-
+  Plataforma integral de gestión comercial y ventas para
+  administrar productos, usuarios, pedidos y stock.
+  Incluye pagos con Payway, gestión de transferencias,
+  actualización automática de órdenes, integración con Correo Argentino,
+  notificaciones por email y un panel administrativo con métricas del negocio.
+highlights:
+  - Pagos con Payway y transferencias
+  - Envíos con Correo Argentino
+  - Actualización automática de órdenes
+  - Panel administrativo con métricas
+technologies: [Typescript, Nest.Js, PostgreSql, Sequelize, React, TailwindCSS]
+web: https://matesparana.com.ar

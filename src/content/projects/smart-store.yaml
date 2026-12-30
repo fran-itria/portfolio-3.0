@@ -1,0 +1,10 @@
+order: 4
+name: Smart Store
+background: "linear-gradient(135deg, var(--primary), #5a1a28)"
+description: >-
+  Sistema de gestión para el control de cuotas, productos y órdenes.
+  Permite registrar ventas en cuotas, hacer el seguimiento de los pagos
+  de cada cliente, administrar el catálogo de productos y gestionar
+  el estado de las órdenes desde un único panel.
+technologies: [Typescript, Nest.Js, TypeOrm, PostgreSql]
+code: https://github.com/fran-itria/smart-store

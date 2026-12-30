@@ -1,0 +1,12 @@
+order: 2
+name: Mona Studio
+image: ../../assets/Logo_MonaStudio.webp
+background: "linear-gradient(135deg, #fdf3ee, #f6dcdc)"
+description: >-
+  Desarrollo del backend y de la web de administración de una plataforma
+  de gestión comercial, con integración de pagos mediante Mercado Pago,
+  notificaciones automáticas por correo electrónico y administración
+  de productos, usuarios, órdenes y servicios.
+technologies: [Typescript, Nest.Js, TypeOrm, PostgreSql, Firebase, Mercadopago, React]
+web: https://monastudio-h.netlify.app
+code: https://github.com/fran-itria/MonaStudio_Backend

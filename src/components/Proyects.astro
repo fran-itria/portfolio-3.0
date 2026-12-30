@@ -1,83 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import MatesParana from "../assets/Logo_MatesParana.webp"
-import MonaStudio from "../assets/Logo_MonaStudio.webp"
-
-type Project = {
-    image?: ImageMetadata;
-    // Fondo detras del logo (los logos son claros o de color, necesitan contraste propio)
-    background: string;
-    alt: string;
-    name: string;
-    description: string;
-    highlights?: string[];
-    inProgress?: boolean;
-    technologies: string[];
-    web?: string;
-    // Sin code si el repositorio es privado
-    code?: string;
-};
+import { getProjects } from "../data/content";
 
 // El primero es el proyecto destacado
-const projects: Project[] = [
-        {
-            image: MatesParana,
-            background: "linear-gradient(135deg, #1e2b22, #3b4f3f)",
-            alt: "Logo de Mates Paraná",
-            name: "Mates Paraná",
-            description: `Plataforma integral de gestión comercial y ventas para
-                administrar productos, usuarios, pedidos y stock.
-                Incluye pagos con Payway, gestión de transferencias,
-                actualización automática de órdenes, integración con Correo Argentino,
-                notificaciones por email y un panel administrativo con métricas del negocio.`,
-            highlights: [
-                "Pagos con Payway y transferencias",
-                "Envíos con Correo Argentino",
-                "Actualización automática de órdenes",
-                "Panel administrativo con métricas",
-            ],
-            technologies: ["Typescript", "Nest.Js", "PostgreSql", "Sequelize", "React", "TailwindCSS"],
-            web: "https://matesparana.com.ar",
-        },
-        {
-            image: MonaStudio,
-            background: "linear-gradient(135deg, #fdf3ee, #f6dcdc)",
-            alt: "Logo de Mona Studio",
-            name: "Mona Studio",
-            description: `Desarrollo del backend y de la web de administración de una plataforma
-                de gestión comercial, con integración de pagos mediante Mercado Pago,
-                notificaciones automáticas por correo electrónico y administración
-                de productos, usuarios, órdenes y servicios.`,
-            technologies: ["Typescript", "Nest.Js", "TypeOrm", "PostgreSql", "Firebase", "Mercadopago", "React"],
-            web: "https://monastudio-h.netlify.app",
-            code: "https://github.com/fran-itria/MonaStudio_Backend"
-        },
-        {
-            background: "linear-gradient(135deg, #b8621b, #5c2a0c)",
-            alt: "TortasFritas FT",
-            name: "TortasFritas FT",
-            description: `App de delivery para un negocio de comidas y panificados, pensada para
-                clientes, repartidores y administradores. Ya cuenta con la base para gestionar
-                productos con gustos y extras, stock y pedidos. Las próximas etapas incluyen
-                seguimiento del envío en el mapa, chat, premios por puntos y control de
-                gastos e ingresos.`,
-            inProgress: true,
-            technologies: ["Typescript", "Nest.Js", "TypeOrm", "PostgreSql", "React"],
-            code: "https://github.com/fran-itria/TortasFritas-2.0"
-        },
-        {
-            background: "linear-gradient(135deg, var(--primary), #5a1a28)",
-            alt: "Smart Store",
-            name: "Smart Store",
-            description: `Sistema de gestión para el control de cuotas, productos y órdenes.
-                Permite registrar ventas en cuotas, hacer el seguimiento de los pagos
-                de cada cliente, administrar el catálogo de productos y gestionar
-                el estado de las órdenes desde un único panel.`,
-            technologies: ["Typescript", "Nest.Js", "TypeOrm", "PostgreSql"],
-            code: "https://github.com/fran-itria/smart-store"
-        }
-    ];
+const projects = await getProjects();
 ---
 
 <section class="container" id="proyectos">
@@ -87,7 +14,7 @@ const projects: Project[] = [
             <article class:list={["project-card", { featured: index === 0 }]} data-reveal>
                 <div class="media" style={`background: ${project.background}`}>
                     {project.image ?
-                        <Image src={project.image} alt={project.alt} width={600} class="logo"/>
+                        <Image src={project.image} alt={`Logo de ${project.name}`} width={600} class="logo"/>
                     :
                         <span class="placeholder">{project.name}</span>
                     }

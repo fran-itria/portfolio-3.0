@@ -1,6 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
-import { links } from "../data/links";
+import { getProfile } from "../data/content";
+
+const { links } = await getProfile();
 ---
 
 <section class="container" id="contacto">

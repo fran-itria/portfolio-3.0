@@ -1,0 +1,50 @@
+- id: frontend
+  order: 1
+  title: Frontend
+  skills:
+    - { name: HTML, icon: "local:Html" }
+    - { name: CSS, icon: "local:Css" }
+    - { name: JavaScript, icon: "local:Javascript" }
+    - { name: TypeScript, icon: "local:Typescript" }
+    - { name: React, icon: "local:React" }
+    - { name: React Native, icon: "simple-icons:react" }
+    - { name: Angular, icon: "local:Angular" }
+    - { name: Next.js, icon: "local:Next.Js" }
+    - { name: Tailwind, icon: "local:TailwindCSS" }
+    - { name: Zustand, icon: "local:Zustand" }
+    - { name: Redux, icon: "local:Redux" }
+    - { name: Vite, icon: "simple-icons:vite" }
+
+- id: backend
+  order: 2
+  title: Backend
+  skills:
+    - { name: Nest.js, icon: "local:Nest.Js" }
+    - { name: Node.js, icon: "simple-icons:nodedotjs" }
+    - { name: Python, icon: "simple-icons:python" }
+    - { name: Express, icon: "simple-icons:express" }
+    - { name: Sequelize, icon: "local:Sequelize" }
+    - { name: TypeORM, icon: "local:TypeOrm" }
+    - { name: JWT, icon: "simple-icons:jsonwebtokens" }
+    - { name: Socket.IO, icon: "simple-icons:socketdotio" }
+    - { name: Swagger, icon: "simple-icons:swagger" }
+
+- id: base-de-datos
+  order: 3
+  title: Base de datos
+  skills:
+    - { name: PostgreSQL, icon: "local:PostgreSql" }
+    - { name: MySQL, icon: "simple-icons:mysql" }
+    - { name: Firebase, icon: "local:Firebase" }
+
+- id: herramientas
+  order: 4
+  title: Herramientas
+  skills:
+    - { name: Git, icon: "simple-icons:git" }
+    - { name: GitHub, icon: "simple-icons:github" }
+    - { name: Docker, icon: "simple-icons:docker" }
+    - { name: Figma, icon: "simple-icons:figma" }
+    - { name: pnpm, icon: "simple-icons:pnpm" }
+    - { name: Railway, icon: "simple-icons:railway" }
+    - { name: Vercel, icon: "simple-icons:vercel" }
