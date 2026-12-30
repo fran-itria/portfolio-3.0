@@ -1,5 +1,8 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import brands from '@iconify-json/fa6-brands/icons.json';
+import solid from '@iconify-json/fa6-solid/icons.json';
+import simple from '@iconify-json/simple-icons/icons.json';
 import type { IconOption } from '../shared/api';
 
 interface IconSet {
@@ -24,22 +27,12 @@ const label = (name: string) =>
     LABELS[name] ?? name.replace(/dotjs$/, '.js').replace(/dotio$/, '.io').replace(/^./, (c) => c.toUpperCase());
 const plain = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-/** Los mismos íconos que resuelve astro-icon: src/svg ("local:") y los sets de iconify instalados */
+// Los mismos sets que usa el sitio (ver apps/portfolio/package.json). Van dentro de la app
+const SETS: Record<string, IconSet> = { 'simple-icons': simple, 'fa6-solid': solid, 'fa6-brands': brands };
+
+/** Los mismos íconos que resuelve astro-icon: src/svg ("local:") y los sets de iconify */
 export class IconLibrary {
-    private sets = new Map<string, IconSet>();
-
     constructor(private readonly root: string) {}
-
-    private set(prefix: string): IconSet | null {
-        if (!/^[a-z0-9-]+$/.test(prefix)) return null;
-        const cached = this.sets.get(prefix);
-        if (cached) return cached;
-        const file = join(this.root, 'node_modules/@iconify-json', prefix, 'icons.json');
-        if (!existsSync(file)) return null;
-        const set = JSON.parse(readFileSync(file, 'utf8')) as IconSet;
-        this.sets.set(prefix, set);
-        return set;
-    }
 
     private localNames() {
         return readdirSync(join(this.root, 'src/svg')).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)).sort();
@@ -51,7 +44,7 @@ export class IconLibrary {
         const name = id.slice(colon + 1);
         if (prefix === 'local')
             return this.localNames().includes(name) ? readFileSync(join(this.root, 'src/svg', `${name}.svg`), 'utf8') : null;
-        const set = this.set(prefix);
+        const set = Object.hasOwn(SETS, prefix) ? SETS[prefix] : undefined;
         const icon = set?.icons[name] ?? set?.icons[set.aliases?.[name]?.parent ?? ''];
         if (!set || !icon) return null;
         const [w, h] = [icon.width ?? set.width ?? 16, icon.height ?? set.height ?? 16];
@@ -70,7 +63,7 @@ export class IconLibrary {
         const option = (id: string, name: string): IconOption => ({ id, label: label(name), svg: this.svg(id)! });
         const local = this.localNames().map((name) => ({ id: `local:${name}`, name }));
         const known = new Set(local.map(({ name }) => plain(label(name))));
-        const brands = Object.keys(this.set('simple-icons')?.icons ?? {})
+        const brands = Object.keys(SETS['simple-icons'].icons)
             .filter((name) => !known.has(plain(label(name))))
             .map((name) => ({ id: `simple-icons:${name}`, name }));
         const suggested = 'nodedotjs express python git github docker figma mongodb mysql redis graphql astro vuedotjs vite jest postman prisma supabase vercel netlify'.split(' ');

@@ -1,11 +1,9 @@
-import { execFileSync } from 'node:child_process';
-import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { GitBaseline } from '../src/main/changes';
 import { ContentStore } from '../src/main/content';
-import { findNode, findPortfolio, Settings } from '../src/main/locate';
+import { findNode } from '../src/main/locate';
 import { IconLibrary } from '../src/main/icons';
 import { updateYaml } from '../src/main/yaml';
 import type { Content, Section } from '../src/shared/schema';
@@ -22,13 +20,8 @@ const save = async <S extends Section>(section: S, value: Content[S]) =>
 beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'editor-'));
     for (const path of ['src/content', 'src/assets', 'src/svg', 'public']) cpSync(join(portfolio, path), join(dir, path), { recursive: true });
-    symlinkSync(join(portfolio, 'node_modules'), join(dir, 'node_modules'));
     store = new ContentStore(dir);
     icons = new IconLibrary(dir);
-    const git = (...args: string[]) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args]);
-    git('init', '-q');
-    git('add', 'src');
-    git('commit', '-qm', 'base');
 });
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -114,54 +107,12 @@ test('importa imágenes y CV sin pisar archivos con el mismo nombre', async () =
     expect(await store.importCv(join(dir, 'cv.pdf'))).toBe('/cv.pdf');
 });
 
-test('lista los cambios contra el último commit y los descarta de a uno', async () => {
-    const git = new GitBaseline(store);
-    const original = await store.read();
-    expect(await git.changes()).toEqual({ status: 'ok', changes: [] });
-    const c = await store.read();
-    c.profile.role = 'Otro';
-    await save('profile', c.profile);
-    const [a, b, removed, ...rest] = c.projects;
-    await save('projects', [b, { ...a, name: 'Cambiado' }, ...rest, { ...a, id: 'extra' }]);
-    const result = await git.changes();
-    if (result.status !== 'ok') throw new Error();
-    expect(result.changes.map((x) => `${x.kind} ${x.id}`).sort()).toEqual(
-        [`added projects/extra`, `modified profile`, `modified projects/${a.id}`, `removed projects/${removed.id}`, `reordered projects/`].sort(),
-    );
-    for (const change of result.changes) await git.discard(change.id);
-    expect(await store.read()).toEqual(original);
-    expect(await git.changes()).toEqual({ status: 'ok', changes: [] });
-});
-
-test('recuperar un eliminado lo deja en su lugar aunque se haya agregado otro antes', async () => {
-    const git = new GitBaseline(store);
-    const { projects } = await store.read();
-    await save('projects', [{ ...projects[0], id: 'extra' }, ...projects.slice(0, -1)]);
-    await git.discard(`projects/${projects.at(-1)!.id}`);
-    expect((await store.read()).projects.map((p) => p.id)).toEqual(['extra', ...projects.map((p) => p.id)]);
-});
-
-test('avisa cuando no hay commit con el que comparar', async () => {
-    rmSync(join(dir, '.git'), { recursive: true });
-    expect(await new GitBaseline(store).changes()).toMatchObject({ status: 'unavailable' });
-});
-
 test('busca íconos que el sitio puede resolver', () => {
     expect(icons.search('node')[0]).toMatchObject({ id: 'simple-icons:nodedotjs', label: 'Node.js' });
     expect(icons.search('react')[0].id).toBe('local:React');
     expect(icons.search('zzzzzz')).toEqual([]);
     expect(icons.has('fa6-solid:code')).toBe(true);
     expect(icons.has('local:../assets/astro')).toBe(false);
-});
-
-test('reconoce la carpeta del repo o la del sitio, y la recuerda', () => {
-    expect(findPortfolio(dir)).toBe(dir);
-    expect(findPortfolio(resolve(portfolio, '../..'))).toBe(portfolio);
-    expect(findPortfolio(tmpdir())).toBeNull();
-    const settings = new Settings(join(dir, 'settings.json'));
-    expect(settings.folder).toBeNull();
-    settings.folder = dir;
-    expect(new Settings(join(dir, 'settings.json')).folder).toBe(dir);
 });
 
 test('encuentra Node aunque no esté en el PATH', async () => {

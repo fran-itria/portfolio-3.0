@@ -39,7 +39,19 @@ export interface Change {
     fields: { label: string; before: string; after: string }[];
 }
 
-export type ChangesResult = { status: 'ok'; changes: Change[] } | { status: 'unavailable'; message: string };
+/** Qué hacer si GitHub y el usuario cambiaron los mismos archivos */
+export type Resolution = 'mine' | 'theirs';
+export type SyncResult = { status: 'ok' } | { status: 'conflict' };
+export type PublishResult =
+    | { status: 'published'; url: string }
+    | { status: 'nothing' }
+    | { status: 'conflict' }
+    | { status: 'error'; message: string };
+
+export type ConnectionState =
+    | { status: 'connected'; repo: string; offline: boolean; conflict: boolean }
+    /** encrypted: si esta computadora puede guardar el token cifrado */
+    | { status: 'disconnected'; repo: string; encrypted: boolean; message: string };
 
 export type PreviewResult = { status: 'ok'; url: string } | { status: 'error'; message: string };
 
@@ -47,6 +59,12 @@ export type PreviewResult = { status: 'ok'; url: string } | { status: 'error'; m
 export type DirtyState = 'clean' | 'pending' | 'invalid';
 
 export interface EditorApi {
+    /** Conecta con el token guardado y trae lo último de GitHub */
+    start(): Promise<ConnectionState>;
+    connect(repo: string, token: string): Promise<ConnectionState>;
+    disconnect(): Promise<ConnectionState>;
+    resolve(resolution: Resolution): Promise<ConnectionState>;
+    publish(): Promise<PublishResult>;
     load(): Promise<Snapshot>;
     revision(): Promise<string>;
     save<S extends Section>(section: S, value: Content[S], revision: string): Promise<SaveResult>;
@@ -54,7 +72,7 @@ export interface EditorApi {
     pickCv(): Promise<string | null>;
     searchIcons(query: string): Promise<IconOption[]>;
     iconSvg(id: string): Promise<string>;
-    changes(): Promise<ChangesResult>;
+    changes(): Promise<Change[]>;
     discard(id: string): Promise<void>;
     startPreview(): Promise<PreviewResult>;
     openExternal(url: string): Promise<void>;

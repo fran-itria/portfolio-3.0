@@ -1,11 +1,7 @@
-import { execFile } from 'node:child_process';
-import { join, relative, sep } from 'node:path';
-import { isDeepStrictEqual, promisify } from 'node:util';
-import type { Change, ChangesResult } from '../shared/api';
+import { isDeepStrictEqual } from 'node:util';
+import type { Change } from '../shared/api';
 import type { Content, Section } from '../shared/schema';
-import { type ContentStore, parseContent } from './content';
 
-const run = promisify(execFile);
 const LIST_SECTIONS = ['projects', 'skills', 'experience'] as const;
 
 const LABELS: Record<string, string> = {
@@ -99,42 +95,4 @@ export function revert<S extends Section>(section: S, itemId: string, before: Co
         }
     }
     return result as unknown as Content[S];
-}
-
-/** Contenido del último commit. Solo lee el Git local: no usa la red ni credenciales */
-export class GitBaseline {
-    constructor(private readonly store: ContentStore) {}
-
-    private async git(...args: string[]) {
-        return (await run('git', ['-C', this.store.root, ...args], { maxBuffer: 16 * 1024 * 1024 })).stdout;
-    }
-
-    async read(): Promise<Content> {
-        const top = (await this.git('rev-parse', '--show-toplevel')).trim();
-        const dir = relative(top, this.store.contentDir).split(sep).join('/');
-        const list = await this.git('ls-tree', '--full-tree', '--name-only', 'HEAD', `${dir}/`, `${dir}/projects/`);
-        const files = list.split('\n').filter((f) => f.startsWith(`${dir}/projects/`) && f.endsWith('.yaml'));
-        if (!files.length) throw new Error('missing');
-        return parseContent(files.map((f) => f.slice(dir.length + '/projects/'.length)), (file) => this.git('show', `HEAD:${dir}/${file}`));
-    }
-
-    async changes(): Promise<ChangesResult> {
-        let before: Content;
-        try {
-            before = await this.read();
-        } catch {
-            return {
-                status: 'unavailable',
-                message: `No hay una versión anterior con la que comparar. Hacé un commit que incluya ${join('apps/portfolio/src/content')} y volvé a esta pantalla.`,
-            };
-        }
-        return { status: 'ok', changes: diff(before, await this.store.read()) };
-    }
-
-    async discard(id: string) {
-        const [section, item = ''] = id.split('/') as [Section, string?];
-        const before = await this.read();
-        if (!(section in before)) throw new Error('Cambio desconocido.');
-        await this.store.restore(section, (now) => revert(section, item, before[section], now));
-    }
 }

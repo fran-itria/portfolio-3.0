@@ -78,7 +78,7 @@ export class ContentStore {
     }
 
     /** Las escrituras van de a una para que dos guardados seguidos no se pisen */
-    private exclusive<T>(task: () => Promise<T>): Promise<T> {
+    exclusive<T>(task: () => Promise<T>): Promise<T> {
         const run = this.queue.then(task, task);
         this.queue = run.catch(() => {});
         return run;

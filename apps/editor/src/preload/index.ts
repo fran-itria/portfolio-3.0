@@ -7,6 +7,11 @@ const call =
         ipcRenderer.invoke(channel, ...args);
 
 const api: EditorApi = {
+    start: call('start'),
+    connect: call('connect'),
+    disconnect: call('disconnect'),
+    resolve: call('resolve'),
+    publish: call('publish'),
     load: call('load'),
     revision: call('revision'),
     save: call('save') as EditorApi['save'],
