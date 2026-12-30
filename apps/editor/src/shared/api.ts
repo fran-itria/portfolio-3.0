@@ -1,0 +1,64 @@
+import type { Content, Section } from './schema';
+
+export interface IconOption {
+    /** Nombre como lo usa el sitio: "local:React" o "simple-icons:redis" */
+    id: string;
+    /** Nombre sugerido para mostrar */
+    label: string;
+    svg: string;
+}
+
+export interface Snapshot {
+    content: Content;
+    /** Identifica lo que hay en disco, para no pisar cambios hechos por fuera */
+    revision: string;
+    /** Ruta del YAML -> data URL */
+    images: Record<string, string>;
+    /** Íconos que el contenido ya usa */
+    icons: Record<string, string>;
+    /** Tecnologías disponibles para los proyectos (archivos de src/svg) */
+    technologies: IconOption[];
+}
+
+export type SaveResult =
+    | { status: 'saved'; revision: string }
+    /** Alguien modificó los archivos por fuera de la app */
+    | { status: 'conflict' }
+    | { status: 'error'; message: string };
+
+export interface PickedFile {
+    path: string;
+    dataUrl: string;
+}
+
+export interface Change {
+    id: string;
+    section: Section;
+    title: string;
+    kind: 'added' | 'removed' | 'modified' | 'reordered';
+    fields: { label: string; before: string; after: string }[];
+}
+
+export type ChangesResult = { status: 'ok'; changes: Change[] } | { status: 'unavailable'; message: string };
+
+export type PreviewResult = { status: 'ok'; url: string } | { status: 'error'; message: string };
+
+/** Lo que falta guardar: 'pending' se guarda solo, 'invalid' necesita que el usuario complete algo */
+export type DirtyState = 'clean' | 'pending' | 'invalid';
+
+export interface EditorApi {
+    load(): Promise<Snapshot>;
+    revision(): Promise<string>;
+    save<S extends Section>(section: S, value: Content[S], revision: string): Promise<SaveResult>;
+    pickImage(target: 'profile' | 'project'): Promise<PickedFile | null>;
+    pickCv(): Promise<string | null>;
+    searchIcons(query: string): Promise<IconOption[]>;
+    iconSvg(id: string): Promise<string>;
+    changes(): Promise<ChangesResult>;
+    discard(id: string): Promise<void>;
+    startPreview(): Promise<PreviewResult>;
+    openExternal(url: string): Promise<void>;
+    setDirty(state: DirtyState): void;
+    /** main avisa que la ventana se quiere cerrar y espera a que se guarde lo pendiente */
+    onFlush(callback: () => Promise<void>): () => void;
+}

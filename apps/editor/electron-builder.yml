@@ -1,0 +1,27 @@
+appId: com.fran-itria.portfolio-editor
+# Sin espacios porque define la carpeta de instalación; el nombre visible está en linux.desktop
+productName: mi-portafolio
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+# Los idiomas que no se usan suman unos 40 MB
+electronLanguages: [es, en-US]
+# No hay módulos nativos que recompilar
+npmRebuild: false
+linux:
+  syncDesktopName: true
+  executableName: mi-portafolio
+  category: Office
+  maintainer: fran-itria
+  synopsis: Editor del contenido del portafolio
+  icon: build/icon.png
+  desktop:
+    entry:
+      Name: Mi portafolio
+deb:
+  packageName: mi-portafolio
+  artifactName: mi-portafolio.deb
+  # Pesa un poco más, pero se genera mucho más rápido que con xz
+  compression: gz

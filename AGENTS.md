@@ -1,6 +1,12 @@
+## Structure
+
+pnpm monorepo: `apps/portfolio` (Astro site) and `apps/editor` (Electron app that edits the site's content in `apps/portfolio/src/content`).
+
+When changing a field in `apps/portfolio/src/content.config.ts`, update `apps/editor/src/shared/schema.ts` too.
+
 ## Development
 
-When starting the dev server, use background mode:
+Run Astro commands from `apps/portfolio`. When starting the dev server, use background mode:
 
 ```
 astro dev --background

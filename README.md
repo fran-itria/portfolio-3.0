@@ -1,46 +1,26 @@
-# Astro Starter Kit: Basics
+# Portafolio
 
-```sh
-pnpm create astro@latest -- --template basics
-```
+Monorepo con [pnpm workspaces](https://pnpm.io/workspaces):
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+- [`apps/portfolio`](apps/portfolio): el sitio, hecho con Astro.
+- [`apps/editor`](apps/editor): app de escritorio para editar su contenido.
 
-## 🚀 Project Structure
+## Comandos
 
-Inside of your Astro project, you'll see the following folders and files:
+Desde la raíz, después de `pnpm install`:
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+| Comando            | Qué hace                                                           |
+| :----------------- | :----------------------------------------------------------------- |
+| `pnpm dev`         | Sitio en modo desarrollo, en `localhost:4321`                      |
+| `pnpm build`       | Compila el sitio en `apps/portfolio/dist`                          |
+| `pnpm preview`     | Muestra el sitio compilado                                         |
+| `pnpm editor`      | Abre la app de escritorio                                          |
+| `pnpm editor:dist` | Genera el [instalador](apps/editor/README.md#instalador) de la app |
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+Para usar `pnpm editor` en Linux o WSL la app necesita GTK 3: `sudo apt install libgtk-3-0` (`libgtk-3-0t64` desde Ubuntu 24.04).
+El instalador ya la incluye como dependencia.
 
-## 🧞 Commands
+## Despliegue
 
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+El sitio está en `apps/portfolio`: el hosting tiene que usar esa carpeta como raíz del proyecto
+(o publicar `apps/portfolio/dist` si compila desde la raíz del repo).
