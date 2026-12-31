@@ -1,7 +1,5 @@
 # build output
 dist/
-out/
-release/
 
 # generated types
 .astro/
