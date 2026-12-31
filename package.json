@@ -9,11 +9,7 @@
   "scripts": {
     "dev": "pnpm --filter portfolio dev",
     "build": "pnpm --filter portfolio build",
-    "preview": "pnpm --filter portfolio preview",
-    "editor": "pnpm --filter editor dev",
-    "editor:build": "pnpm --filter editor build",
-    "editor:test": "pnpm --filter editor test",
-    "editor:dist": "pnpm --filter editor run dist"
+    "preview": "pnpm --filter portfolio preview"
   },
   "devDependencies": {
     "prettier": "^3.9.6",
